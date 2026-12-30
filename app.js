@@ -329,6 +329,18 @@ function migrate() {
     db.settings.migratedUni = true;
     changed = true;
   }
+  // v4: neun Elusa-Düfte (p54–p62) ergänzen, ohne vorhandene Einträge oder das Tagebuch anzufassen
+  if (!db.settings.migratedElusa) {
+    const num = (n) => (String(n).match(/\d+/) || [''])[0];
+    const start = arr(window.START_DATA && window.START_DATA.perfumes).filter((p) => /^p(5[4-9]|6[0-2])$/.test(p.id));
+    for (const p of start) {
+      const own = db.perfumes.find((q) => q.id === p.id
+        || (/elusa/i.test(`${q.brand} ${q.name}`) && num(q.name) === num(p.name)));
+      if (!own) db.perfumes.push(fixPerfume(p));
+      else if (/^\d+$/.test(own.name)) own.name = p.name; // selbst angelegte Nummer: Original in Klammern ergänzen
+    }
+    if (start.length) { db.settings.migratedElusa = true; changed = true; }
+  }
   if (changed) save();
 }
 
