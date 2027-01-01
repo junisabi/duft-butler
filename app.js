@@ -341,6 +341,18 @@ function migrate() {
     }
     if (start.length) { db.settings.migratedElusa = true; changed = true; }
   }
+  // v5: Elusa 122, 480 und 121 (p63–p65) ergänzen
+  if (!db.settings.migratedElusa2) {
+    const num = (n) => (String(n).match(/\d+/) || [''])[0];
+    const start = arr(window.START_DATA && window.START_DATA.perfumes).filter((p) => /^p6[3-5]$/.test(p.id));
+    for (const p of start) {
+      const own = db.perfumes.find((q) => q.id === p.id
+        || (/elusa/i.test(`${q.brand} ${q.name}`) && num(q.name) === num(p.name)));
+      if (!own) db.perfumes.push(fixPerfume(p));
+      else if (/^\d+$/.test(own.name)) own.name = p.name;
+    }
+    if (start.length) { db.settings.migratedElusa2 = true; changed = true; }
+  }
   if (changed) save();
 }
 
